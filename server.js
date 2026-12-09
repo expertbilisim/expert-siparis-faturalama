@@ -17,7 +17,7 @@ const { promisify } = require("node:util");
 const execFileAsync = promisify(execFile);
 const PORT = Number(process.env.PORT || 3860);
 const UYGULAMA = "Sipariş Kontrol";
-const SURUM = "1.0.0";
+const SURUM = "1.0.1";
 
 /* -------------------- yardımcılar (saf / test edilebilir) -------------------- */
 
@@ -112,10 +112,20 @@ function arti1DonemDisindaMi(kod, ad, tarih, belge, yil) {
 
 function satirDonemdeMi(satir, yil) {
   if (!(yil >= 1990 && yil <= 2100)) return false;
-  const tarih = String(satir.tarih || "");
-  if (tarih && (tarih < `${yil}-01-01` || tarih >= `${yil + 1}-01-01`)) return false;
+  const tarih = String(satir.tarih || "").slice(0, 10);
+  if (!tarih || tarih < `${yil}-01-01` || tarih >= `${yil + 1}-01-01`) return false;
   if (belgeYilUyumsuz(satir.belgeNo, yil)) return false;
+  // Bilinen eski dönem Artı1 / Balcı belgeleri 2026 listesinde asla görünmez.
+  const belge = String(satir.belgeNo || "").trim().toUpperCase();
+  for (const hedef of SATISA_KAPAT) {
+    if (hedef.donemYil === yil && belge === String(hedef.belge).toUpperCase()) return false;
+  }
   if (arti1DonemDisindaMi(satir.cariKod, satir.cariAd, satir.tarih, satir.belgeNo, yil)) return false;
+  // Artı1 Market: seçilen TBLDONEM yılı dışında kalan tüm açık satırlar elenir (tarih boş/yanlış olsa da).
+  if (arti1MarketMi(satir.cariKod, satir.cariAd)) {
+    const tarihYil = Number(tarih.slice(0, 4)) || 0;
+    if (tarihYil !== yil) return false;
+  }
   return true;
 }
 
@@ -993,6 +1003,10 @@ function gonder(res, status, body) {
 }
 
 function sayfaOku() {
+  try {
+    const { getAsset, isSea } = require("node:sea");
+    if (isSea()) return Buffer.from(getAsset("index.html"));
+  } catch { /* geliştirme */ }
   const yaninda = join(dirname(process.execPath), "index.html");
   if (existsSync(yaninda)) return readFileSync(yaninda);
   return readFileSync(join(__dirname, "index.html"));

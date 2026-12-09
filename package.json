@@ -1,12 +1,13 @@
 {
   "name": "siparis-kontrol",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Expert Bilişim Sipariş Kontrol — dönem yılı kilitli geciken cari ve toplu faturalama",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "kontrol": "node server.js --kontrol-dene"
+    "kontrol": "node server.js --kontrol-dene",
+    "sea": "node scripts/build-sea.js"
   },
   "engines": {
     "node": ">=18"
