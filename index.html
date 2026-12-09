@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sipariş Kontrol — Expert Bilişim</title>
+  <style>
+    :root {
+      --bg: #e8eef4;
+      --panel: #f7fafc;
+      --ink: #1a2332;
+      --muted: #5a6a7a;
+      --line: #c5d0dc;
+      --brand: #0b5ea8;
+      --brand-dark: #084a86;
+      --ok: #1f7a3f;
+      --ok-bg: #d9f0e1;
+      --warn: #9a5b00;
+      --danger: #a11d2b;
+      --header: #123a5f;
+      --row-alt: #f0f5fa;
+      --focus: #2b7bb9;
+      --font: "Segoe UI", "Candara", "Trebuchet MS", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 500px at 10% -10%, #d7e6f5 0%, transparent 55%),
+        linear-gradient(180deg, #dfe8f1 0%, var(--bg) 40%, #d8e2ec 100%);
+    }
+    body { display: flex; flex-direction: column; min-height: 100vh; }
+    button, input, select { font: inherit; }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 4px;
+      padding: 0.4rem 0.75rem;
+    }
+    button:hover { border-color: var(--focus); }
+    button.primary {
+      background: var(--brand);
+      border-color: var(--brand-dark);
+      color: #fff;
+    }
+    button.primary:hover { background: var(--brand-dark); }
+    button.success {
+      background: var(--ok);
+      border-color: #165c2f;
+      color: #fff;
+    }
+    button.success:hover { filter: brightness(1.05); }
+    button:disabled { opacity: 0.55; cursor: default; }
+    .hidden { display: none !important; }
+
+    /* Login */
+    #login {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+    }
+    .login-card {
+      width: min(440px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 1.5rem 1.4rem 1.25rem;
+      box-shadow: 0 10px 30px rgba(18, 58, 95, 0.08);
+    }
+    .brand-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.35rem;
+    }
+    .brand-row h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+      color: var(--header);
+    }
+    .brand-mark {
+      font-size: 0.78rem;
+      font-weight: 650;
+      color: var(--brand);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .login-card p.lead {
+      margin: 0 0 1.1rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .field { margin-bottom: 0.75rem; }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 0.45rem 0.55rem;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: #fff;
+    }
+    .field input:focus, .field select:focus, .toolbar input:focus {
+      outline: 2px solid rgba(43, 123, 185, 0.35);
+      border-color: var(--focus);
+    }
+    .udl-line {
+      font-size: 0.75rem;
+      color: var(--muted);
+      word-break: break-all;
+      margin: 0.5rem 0 0.75rem;
+    }
+    .login-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .err {
+      margin-top: 0.75rem;
+      padding: 0.55rem 0.65rem;
+      background: #fde8ea;
+      color: var(--danger);
+      border: 1px solid #efc0c6;
+      border-radius: 4px;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+    }
+
+    /* App shell */
+    #app { display: flex; flex-direction: column; min-height: 100vh; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.65rem 1rem;
+      background: linear-gradient(90deg, var(--header), #1a4f7c);
+      color: #f4f8fc;
+    }
+    .topbar .title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.01em;
+    }
+    .topbar .meta {
+      font-size: 0.9rem;
+      opacity: 0.95;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.85rem;
+      align-items: center;
+    }
+    .topbar .meta strong { font-weight: 650; }
+    .topbar button {
+      background: transparent;
+      color: #fff;
+      border-color: rgba(255,255,255,0.35);
+    }
+    .topbar button:hover { background: rgba(255,255,255,0.1); }
+
+    .settings {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      align-items: center;
+      padding: 0.55rem 1rem;
+      background: #edf3f8;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.9rem;
+    }
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      user-select: none;
+    }
+    .toggle input { accent-color: var(--brand); width: 1rem; height: 1rem; }
+    .toggle .state {
+      font-size: 0.78rem;
+      font-weight: 650;
+      padding: 0.1rem 0.4rem;
+      border-radius: 3px;
+      background: #dde7f0;
+      color: var(--muted);
+    }
+    .toggle .state.on { background: var(--ok-bg); color: var(--ok); }
+
+    .tabs {
+      display: flex;
+      gap: 0.25rem;
+      padding: 0.55rem 1rem 0;
+      border-bottom: 1px solid var(--line);
+      background: rgba(247, 250, 252, 0.7);
+    }
+    .tab {
+      border: 1px solid transparent;
+      border-bottom: none;
+      background: transparent;
+      padding: 0.55rem 0.9rem;
+      border-radius: 6px 6px 0 0;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .tab.active {
+      background: #fff;
+      color: var(--header);
+      border-color: var(--line);
+      position: relative;
+      top: 1px;
+    }
+
+    .panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 0.75rem 1rem 0.5rem;
+      min-height: 0;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 0.65rem;
+    }
+    .toolbar input[type="search"] {
+      flex: 1;
+      min-width: 180px;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: #fff;
+    }
+    .table-wrap {
+      flex: 1;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      min-height: 220px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 0.45rem 0.55rem;
+      border-bottom: 1px solid #e4ebf2;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #eef4f9;
+      color: var(--header);
+      font-weight: 650;
+      z-index: 1;
+      white-space: nowrap;
+    }
+    tbody tr:nth-child(even) { background: var(--row-alt); }
+    tbody tr:hover { background: #e7f1fb; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    td.check, th.check { text-align: center; width: 3.2rem; }
+    .belgeler {
+      max-width: 28rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .footer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.55rem 0 0.15rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .empty {
+      padding: 2rem 1rem;
+      text-align: center;
+      color: var(--muted);
+    }
+    .status-msg {
+      font-size: 0.85rem;
+      color: var(--ok);
+      min-height: 1.2em;
+    }
+    .status-msg.err { color: var(--danger); }
+  </style>
+</head>
+<body>
+  <section id="login">
+    <div class="login-card">
+      <div class="brand-row">
+        <h1>Sipariş Kontrol</h1>
+        <div class="brand-mark">Expert Bilişim</div>
+      </div>
+      <p class="lead">Vega dönem yılına kilitli sipariş ve geciken cari kontrolü</p>
+      <div class="field">
+        <label for="kullanici">Kullanıcı</label>
+        <select id="kullanici"></select>
+      </div>
+      <div class="field">
+        <label for="sifre">Şifre</label>
+        <input id="sifre" type="password" autocomplete="current-password" />
+      </div>
+      <div class="field">
+        <label for="firma">Firma</label>
+        <select id="firma"></select>
+      </div>
+      <div class="field">
+        <label for="donem">Dönem (yıl)</label>
+        <select id="donem"></select>
+      </div>
+      <div class="udl-line" id="udlBilgi">UDL yükleniyor…</div>
+      <div class="login-actions">
+        <button type="button" class="primary" id="btnGiris">Giriş</button>
+        <button type="button" id="btnYenileLogin">Listeleri yenile</button>
+      </div>
+      <div id="loginHata" class="err hidden"></div>
+    </div>
+  </section>
+
+  <section id="app" class="hidden">
+    <header class="topbar">
+      <div class="title">Sipariş Kontrol · Expert Bilişim</div>
+      <div class="meta" id="baslikMeta"></div>
+      <button type="button" id="btnCikis">Çıkış</button>
+    </header>
+
+    <div class="settings">
+      <label class="toggle">
+        <input type="checkbox" id="ayarVade" checked />
+        <span>Toplu faturalamada vade uyarısı</span>
+        <span class="state on" id="ayarVadeState">Açık</span>
+      </label>
+      <label class="toggle">
+        <input type="checkbox" id="ayarOtomatik" />
+        <span>Otomatik kapat</span>
+        <span class="state" id="ayarOtomatikState">Kapalı</span>
+      </label>
+    </div>
+
+    <nav class="tabs">
+      <button type="button" class="tab active" data-tab="geciken">Geciken cariler</button>
+      <button type="button" class="tab" data-tab="faturalama">Sipariş toplu faturalama</button>
+    </nav>
+
+    <div class="panel" id="panelGeciken">
+      <div class="toolbar">
+        <input type="search" id="arama" placeholder="Cari, kod veya belge no" />
+        <button type="button" id="btnYenile">Yenile</button>
+        <button type="button" class="success" id="btnSatisaKapat">Satışa kapatmayı kaydet</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="check"><input type="checkbox" id="tumunuSec" title="Tümünü seç" /></th>
+              <th>Kod</th>
+              <th>Cari</th>
+              <th class="num">Belge</th>
+              <th>En eski vade</th>
+              <th class="num">Geciken tutar</th>
+              <th>Belgeler</th>
+            </tr>
+          </thead>
+          <tbody id="gecikenGovde"></tbody>
+        </table>
+        <div class="empty hidden" id="gecikenBos">Bu dönemde geciken açık sipariş yok.</div>
+      </div>
+      <div class="footer-bar">
+        <div id="gecikenFooter">0 cari — 0,00</div>
+        <div class="status-msg" id="gecikenDurum"></div>
+      </div>
+    </div>
+
+    <div class="panel hidden" id="panelFaturalama">
+      <div class="toolbar">
+        <button type="button" id="btnFaturaYenile">Yenile</button>
+        <span style="color:var(--muted);font-size:0.88rem">Açık siparişler (seçilen dönem yılı)</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Belge</th>
+              <th>Tarih</th>
+              <th>Kod</th>
+              <th>Cari</th>
+            </tr>
+          </thead>
+          <tbody id="faturaGovde"></tbody>
+        </table>
+        <div class="empty hidden" id="faturaBos">Bu dönemde faturalanacak açık sipariş yok.</div>
+      </div>
+      <div class="footer-bar">
+        <div id="faturaFooter">0 sipariş</div>
+        <div class="status-msg" id="faturaDurum"></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const state = {
+      token: "",
+      kullanici: "",
+      firma: 0,
+      donem: 0,
+      donemYil: 0,
+      firmaKisa: "",
+      firmaAd: "",
+      firmalar: [],
+      donemler: [],
+      geciken: [],
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function para(n) {
+      return (Number(n) || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function tarihTr(iso) {
+      if (!iso || iso.length < 10) return iso || "";
+      return iso.slice(8, 10) + "." + iso.slice(5, 7) + "." + iso.slice(0, 4);
+    }
+
+    function ayarOku() {
+      try {
+        const ham = JSON.parse(localStorage.getItem("sk-ayarlar") || "{}");
+        $("ayarVade").checked = ham.vadeUyarisi !== false;
+        $("ayarOtomatik").checked = ham.otomatikKapat === true;
+      } catch {
+        $("ayarVade").checked = true;
+        $("ayarOtomatik").checked = false;
+      }
+      ayarGoster();
+    }
+
+    function ayarYaz() {
+      localStorage.setItem("sk-ayarlar", JSON.stringify({
+        vadeUyarisi: $("ayarVade").checked,
+        otomatikKapat: $("ayarOtomatik").checked,
+      }));
+      ayarGoster();
+    }
+
+    function ayarGoster() {
+      $("ayarVadeState").textContent = $("ayarVade").checked ? "Açık" : "Kapalı";
+      $("ayarVadeState").classList.toggle("on", $("ayarVade").checked);
+      $("ayarOtomatikState").textContent = $("ayarOtomatik").checked ? "Açık" : "Kapalı";
+      $("ayarOtomatikState").classList.toggle("on", $("ayarOtomatik").checked);
+    }
+
+    async function api(yol, opts = {}) {
+      const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
+      if (state.token) headers.Authorization = "Bearer " + state.token;
+      const res = await fetch(yol, { ...opts, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+      return data;
+    }
+
+    function loginHata(mesaj) {
+      const el = $("loginHata");
+      if (!mesaj) { el.classList.add("hidden"); el.textContent = ""; return; }
+      el.textContent = mesaj;
+      el.classList.remove("hidden");
+    }
+
+    async function baglantiYukle() {
+      try {
+        const b = await api("/api/baglanti");
+        $("udlBilgi").textContent = b.udlVar
+          ? ("UDL: " + b.udl + " · " + b.server + " / " + b.database)
+          : "UDL bulunamadı. vegacon.udl yolunu VEGA_UDL ile verin.";
+      } catch (e) {
+        $("udlBilgi").textContent = e.message;
+      }
+    }
+
+    async function loginListeleri() {
+      loginHata("");
+      const [kullanicilar, firmalar] = await Promise.all([
+        api("/api/kullanicilar"),
+        api("/api/firmalar"),
+      ]);
+      state.firmalar = firmalar.items || [];
+      const ku = $("kullanici");
+      ku.innerHTML = "";
+      for (const u of (kullanicilar.items || [])) {
+        const opt = document.createElement("option");
+        opt.value = u.kullanici;
+        opt.textContent = u.kullanici + (u.ad || u.soyad ? (" — " + [u.ad, u.soyad].filter(Boolean).join(" ")) : "");
+        opt.dataset.firma = u.firma || "";
+        opt.dataset.donem = u.donem || "";
+        ku.appendChild(opt);
+      }
+      const fi = $("firma");
+      fi.innerHTML = "";
+      for (const f of state.firmalar) {
+        const opt = document.createElement("option");
+        opt.value = f.no;
+        opt.textContent = (f.kisaAd || f.kod || f.no) + (f.ad ? (" — " + f.ad) : "");
+        fi.appendChild(opt);
+      }
+      if (ku.options.length) {
+        const sec = ku.options[ku.selectedIndex];
+        if (sec.dataset.firma) fi.value = sec.dataset.firma;
+      }
+      await donemYukle();
+    }
+
+    async function donemYukle() {
+      const firma = Number($("firma").value) || 0;
+      const don = $("donem");
+      don.innerHTML = "";
+      if (!firma) return;
+      const data = await api("/api/donemler?firma=" + firma);
+      state.donemler = data.items || [];
+      for (const d of state.donemler) {
+        const opt = document.createElement("option");
+        opt.value = d.no;
+        opt.textContent = String(d.yil);
+        opt.dataset.yil = d.yil;
+        don.appendChild(opt);
+      }
+      const ku = $("kullanici");
+      const sec = ku.options[ku.selectedIndex];
+      if (sec && sec.dataset.donem) {
+        const varMi = [...don.options].some((o) => o.value === String(sec.dataset.donem));
+        if (varMi) don.value = sec.dataset.donem;
+      } else if (don.options.length) {
+        don.selectedIndex = don.options.length - 1;
+      }
+    }
+
+    function baslikGuncelle() {
+      $("baslikMeta").innerHTML =
+        "<strong>" + escapeHtml(state.kullanici) + "</strong>" +
+        "<span>—</span><span>" + escapeHtml(state.firmaKisa) + "</span>" +
+        "<span>—</span><span>" + escapeHtml(state.firmaAd) + "</span>" +
+        "<span>—</span><strong>" + state.donemYil + "</strong>";
+    }
+
+    function escapeHtml(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function girisYap() {
+      loginHata("");
+      try {
+        const data = await api("/api/giris", {
+          method: "POST",
+          body: JSON.stringify({
+            kullanici: $("kullanici").value,
+            sifre: $("sifre").value,
+            firma: Number($("firma").value),
+            donem: Number($("donem").value),
+          }),
+        });
+        state.token = data.token;
+        state.kullanici = data.kullanici;
+        state.firma = data.firma;
+        state.donem = data.donem;
+        state.donemYil = data.donemYil;
+        state.firmaKisa = data.firmaKisa || "";
+        state.firmaAd = data.firmaAd || "";
+        $("login").classList.add("hidden");
+        $("app").classList.remove("hidden");
+        baslikGuncelle();
+        await gecikenYukle();
+      } catch (e) {
+        loginHata(e.message);
+      }
+    }
+
+    async function cikisYap() {
+      try { await api("/api/cikis", { method: "POST", body: "{}" }); } catch { /* */ }
+      state.token = "";
+      $("app").classList.add("hidden");
+      $("login").classList.remove("hidden");
+      $("sifre").value = "";
+    }
+
+    function gecikenCiz() {
+      const govde = $("gecikenGovde");
+      govde.innerHTML = "";
+      const items = state.geciken;
+      $("gecikenBos").classList.toggle("hidden", items.length > 0);
+      for (const row of items) {
+        const tr = document.createElement("tr");
+        tr.innerHTML =
+          '<td class="check"><input type="checkbox" class="cari-sec" data-cari="' + row.cariNo + '" /></td>' +
+          "<td>" + escapeHtml(row.kod) + "</td>" +
+          "<td>" + escapeHtml(row.cari) + "</td>" +
+          '<td class="num">' + row.belgeSayisi + "</td>" +
+          "<td>" + escapeHtml(tarihTr(row.enEskiVade)) + "</td>" +
+          '<td class="num">' + para(row.tutar) + "</td>" +
+          '<td class="belgeler">' + escapeHtml(row.belgelerYazi) + "</td>";
+        govde.appendChild(tr);
+      }
+      const toplam = items.reduce((s, i) => s + (Number(i.tutar) || 0), 0);
+      $("gecikenFooter").textContent = items.length + " cari — " + para(toplam);
+      $("tumunuSec").checked = false;
+    }
+
+    async function gecikenYukle() {
+      $("gecikenDurum").textContent = "Yükleniyor…";
+      $("gecikenDurum").classList.remove("err");
+      try {
+        const q = encodeURIComponent($("arama").value || "");
+        const data = await api(
+          "/api/geciken-cariler?firma=" + state.firma + "&donem=" + state.donem + "&q=" + q
+        );
+        state.geciken = data.items || [];
+        if (data.donemYil && data.donemYil !== state.donemYil) {
+          state.donemYil = data.donemYil;
+          baslikGuncelle();
+        }
+        gecikenCiz();
+        $("gecikenDurum").textContent = "Dönem " + data.donemYil;
+      } catch (e) {
+        $("gecikenDurum").textContent = e.message;
+        $("gecikenDurum").classList.add("err");
+      }
+    }
+
+    async function satisaKapat() {
+      const secilenCari = [...document.querySelectorAll(".cari-sec:checked")].map((el) => Number(el.dataset.cari));
+      if (!secilenCari.length) {
+        $("gecikenDurum").textContent = "Önce cari seçin.";
+        $("gecikenDurum").classList.add("err");
+        return;
+      }
+      const belgeIndler = state.geciken
+        .filter((row) => secilenCari.includes(Number(row.cariNo)))
+        .flatMap((row) => row.indler || []);
+      if ($("ayarVade").checked) {
+        const onay = confirm(secilenCari.length + " cari için açık siparişler satışa kapatılsın mı?\n(Yalnız " + state.donemYil + " dönemi)");
+        if (!onay) return;
+      }
+      $("gecikenDurum").classList.remove("err");
+      try {
+        const data = await api("/api/satisa-kapat", {
+          method: "POST",
+          body: JSON.stringify({
+            firma: state.firma,
+            donem: state.donem,
+            cariNolar: secilenCari,
+            belgeIndler,
+          }),
+        });
+        $("gecikenDurum").textContent = data.adet + " belge kapatıldı.";
+        if ($("ayarOtomatik").checked) {
+          setTimeout(() => cikisYap(), 800);
+        } else {
+          await gecikenYukle();
+        }
+      } catch (e) {
+        $("gecikenDurum").textContent = e.message;
+        $("gecikenDurum").classList.add("err");
+      }
+    }
+
+    async function faturaYukle() {
+      $("faturaDurum").textContent = "Yükleniyor…";
+      $("faturaDurum").classList.remove("err");
+      try {
+        const data = await api("/api/toplu-faturalama?firma=" + state.firma + "&donem=" + state.donem);
+        const items = data.items || [];
+        const govde = $("faturaGovde");
+        govde.innerHTML = "";
+        $("faturaBos").classList.toggle("hidden", items.length > 0);
+        for (const row of items) {
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            "<td>" + escapeHtml(row.belgeNo) + "</td>" +
+            "<td>" + escapeHtml(tarihTr(row.tarih)) + "</td>" +
+            "<td>" + escapeHtml(row.cariKod) + "</td>" +
+            "<td>" + escapeHtml(row.cariAd) + "</td>";
+          govde.appendChild(tr);
+        }
+        $("faturaFooter").textContent = items.length + " sipariş — dönem " + data.donemYil;
+        $("faturaDurum").textContent = items.length ? "" : "Kayıt yok";
+      } catch (e) {
+        $("faturaDurum").textContent = e.message;
+        $("faturaDurum").classList.add("err");
+      }
+    }
+
+    function tabAc(ad) {
+      document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === ad));
+      $("panelGeciken").classList.toggle("hidden", ad !== "geciken");
+      $("panelFaturalama").classList.toggle("hidden", ad !== "faturalama");
+      if (ad === "faturalama") faturaYukle();
+    }
+
+    $("btnGiris").addEventListener("click", girisYap);
+    $("btnYenileLogin").addEventListener("click", () => loginListeleri().catch((e) => loginHata(e.message)));
+    $("firma").addEventListener("change", () => donemYukle().catch((e) => loginHata(e.message)));
+    $("kullanici").addEventListener("change", () => {
+      const sec = $("kullanici").options[$("kullanici").selectedIndex];
+      if (sec.dataset.firma) $("firma").value = sec.dataset.firma;
+      donemYukle().catch((e) => loginHata(e.message));
+    });
+    $("sifre").addEventListener("keydown", (e) => { if (e.key === "Enter") girisYap(); });
+    $("btnCikis").addEventListener("click", cikisYap);
+    $("btnYenile").addEventListener("click", gecikenYukle);
+    $("btnSatisaKapat").addEventListener("click", satisaKapat);
+    $("btnFaturaYenile").addEventListener("click", faturaYukle);
+    $("arama").addEventListener("keydown", (e) => { if (e.key === "Enter") gecikenYukle(); });
+    $("ayarVade").addEventListener("change", ayarYaz);
+    $("ayarOtomatik").addEventListener("change", ayarYaz);
+    $("tumunuSec").addEventListener("change", () => {
+      document.querySelectorAll(".cari-sec").forEach((el) => { el.checked = $("tumunuSec").checked; });
+    });
+    document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => tabAc(t.dataset.tab)));
+
+    ayarOku();
+    baglantiYukle()
+      .then(() => loginListeleri())
+      .catch((e) => loginHata(e.message));
+  </script>
+</body>
+</html>
