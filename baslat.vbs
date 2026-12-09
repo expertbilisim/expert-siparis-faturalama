@@ -3,10 +3,10 @@ Dim sh, fso, klasor, exe
 Set sh = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
 klasor = fso.GetParentFolderName(WScript.ScriptFullName)
-exe = klasor & "\SiparisKontrol.exe"
+exe = klasor & "\ExpertSiparisFaturalama.exe"
 If fso.FileExists(exe) Then
   sh.CurrentDirectory = klasor
   sh.Run """" & exe & """", 1, False
 Else
-  MsgBox "SiparisKontrol.exe bulunamadı.", 16, "Sipariş Kontrol"
+  MsgBox "ExpertSiparisFaturalama.exe bulunamadı.", 16, "Sipariş Kontrol"
 End If

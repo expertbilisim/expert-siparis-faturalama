@@ -17,7 +17,7 @@ const { promisify } = require("node:util");
 const execFileAsync = promisify(execFile);
 const PORT = Number(process.env.PORT || 3860);
 const UYGULAMA = "Sipariş Kontrol";
-const SURUM = "1.0.1";
+const SURUM = "0.1.6";
 
 /* -------------------- yardımcılar (saf / test edilebilir) -------------------- */
 

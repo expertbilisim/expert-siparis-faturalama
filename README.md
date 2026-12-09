@@ -6,7 +6,7 @@ Girişteki **TBLDONEM yılı** sert kilittir: 2026 dönemi seçildiğinde yalnı
 
 ## Masaüstü exe (Windows)
 
-1. `SiparisKontrol.exe` dosyasını bilgisayara kopyalayın (ör. `%LOCALAPPDATA%\Siparis Kontrol\`).
+1. `ExpertSiparisFaturalama.exe` dosyasını bilgisayara kopyalayın (ör. `%LOCALAPPDATA%\Siparis Kontrol\`).
 2. Yanına isteğe bağlı `baslat.vbs` koyabilirsiniz.
 3. Çift tıklayın. Uygulama `http://127.0.0.1:3860` üzerinde açılır.
 4. SQL bağlantısı için `vegacon.udl` dosyasını exe ile aynı klasöre koyun veya ayardan seçin.
@@ -16,7 +16,7 @@ Exe derleme (geliştirici):
 ```bash
 # Windows node.exe gerekir (SIPARIS_WIN_NODE veya /tmp/node-win/...)
 npm run sea
-# Çıktı: dist/SiparisKontrol.exe
+# Çıktı: dist/ExpertSiparisFaturalama.exe
 ```
 
 ## Geliştirme

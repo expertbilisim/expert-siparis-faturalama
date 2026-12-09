@@ -12,7 +12,8 @@ const { dirname, join } = require("node:path");
 
 const kok = join(__dirname, "..");
 const dist = join(kok, "dist");
-const exe = join(dist, "SiparisKontrol.exe");
+const exeAd = process.env.SIPARIS_EXE_ADI || "ExpertSiparisFaturalama.exe";
+const exe = join(dist, exeAd);
 const blob = join(dist, "sea-prep.blob");
 const config = join(kok, "sea-config.json");
 const winNode = process.env.SIPARIS_WIN_NODE
