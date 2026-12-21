@@ -17,7 +17,7 @@ const { promisify } = require("node:util");
 const execFileAsync = promisify(execFile);
 const PORT = Number(process.env.PORT || 3860);
 const UYGULAMA = "Sipariş Kontrol";
-const SURUM = "0.1.6";
+const SURUM = "0.1.7";
 
 /* -------------------- yardımcılar (saf / test edilebilir) -------------------- */
 
@@ -27,6 +27,16 @@ function pad(n) {
 
 function firmaTablo(firma, ad) {
   return `F${pad(firma)}${ad}`;
+}
+
+function sayfaYolu(pathname) {
+  const yol = String(pathname || "/").replace(/\/+$/, "") || "/";
+  return yol;
+}
+
+function sayfaYoluMu(pathname) {
+  const yol = sayfaYolu(pathname);
+  return yol === "/" || yol === "/index.html" || yol === "/vade" || yol === "/geciken" || yol === "/faturalama";
 }
 
 function donemTablo(firma, donem, ad) {
@@ -180,6 +190,11 @@ function kontrolDene() {
     satirDonemdeMi({ tarih: "2026-03-01", belgeNo: "B1", cariKod: "C1", cariAd: "A" }, 2026),
     "2026 satırı dönem içinde"
   );
+  assert(sayfaYoluMu("/vade"), "/vade uygulama sayfası");
+  assert(sayfaYoluMu("/vade/"), "/vade/ uygulama sayfası");
+  assert(sayfaYoluMu("/geciken"), "/geciken uygulama sayfası");
+  assert(!sayfaYoluMu("/api/vade"), "API yolu sayfa değil");
+  assert(!sayfaYoluMu("/yok"), "bilinmeyen yol sayfa değil");
 
   if (hatalar.length) {
     console.error("kontrol-dene BAŞARISIZ:");
@@ -1027,7 +1042,13 @@ const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url || "/", `http://${req.headers.host || "127.0.0.1"}`);
 
-    if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
+    if (req.method === "GET" && url.pathname === "/favicon.ico") {
+      res.writeHead(204, { "Cache-Control": "no-store" });
+      res.end();
+      return;
+    }
+
+    if (req.method === "GET" && sayfaYoluMu(url.pathname)) {
       const html = sayfaOku();
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
       res.end(html);
@@ -1145,7 +1166,7 @@ FOR JSON PATH, WITHOUT_ARRAY_WRAPPER;
       return gonder(res, 401, { error: "Giriş gerekli." });
     }
 
-    if (req.method === "GET" && url.pathname === "/api/geciken-cariler") {
+    if (req.method === "GET" && (url.pathname === "/api/geciken-cariler" || url.pathname === "/api/vade")) {
       const firma = tamSayi(url.searchParams.get("firma")) || kim.firma;
       const donem = tamSayi(url.searchParams.get("donem")) || kim.donem;
       const yil = await donemYili(firma, donem);
@@ -1212,4 +1233,5 @@ module.exports = {
   satirDonemdeMi,
   firmaTablo,
   donemTablo,
+  sayfaYoluMu,
 };
