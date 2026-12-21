@@ -585,7 +585,9 @@
         $("login").classList.add("hidden");
         $("app").classList.remove("hidden");
         baslikGuncelle();
-        await gecikenYukle();
+        const sekme = adresSekmesi();
+        tabAc(sekme);
+        if (sekme !== "faturalama") await gecikenYukle();
       } catch (e) {
         loginHata(e.message);
       }
@@ -626,8 +628,9 @@
       $("gecikenDurum").classList.remove("err");
       try {
         const q = encodeURIComponent($("arama").value || "");
+        const vadeYolu = (location.pathname || "").replace(/\/+$/, "") === "/vade";
         const data = await api(
-          "/api/geciken-cariler?firma=" + state.firma + "&donem=" + state.donem + "&q=" + q
+          (vadeYolu ? "/api/vade" : "/api/geciken-cariler") + "?firma=" + state.firma + "&donem=" + state.donem + "&q=" + q
         );
         state.geciken = data.items || [];
         if (data.donemYil && data.donemYil !== state.donemYil) {
@@ -705,11 +708,23 @@
       }
     }
 
+    function adresSekmesi() {
+      const yol = (location.pathname || "/").replace(/\/+$/, "") || "/";
+      if (yol === "/faturalama") return "faturalama";
+      return "geciken";
+    }
+
     function tabAc(ad) {
       document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === ad));
       $("panelGeciken").classList.toggle("hidden", ad !== "geciken");
       $("panelFaturalama").classList.toggle("hidden", ad !== "faturalama");
       if (ad === "faturalama") faturaYukle();
+      const vadeSayfasi = ad !== "faturalama" && (location.pathname || "").replace(/\/+$/, "") === "/vade";
+      const hedef = ad === "faturalama" ? "/faturalama" : (vadeSayfasi ? "/vade" : "/");
+      if ((location.pathname || "/").replace(/\/+$/, "") !== hedef) history.replaceState(null, "", hedef);
+      document.title = ad === "faturalama"
+        ? "Sipariş toplu faturalama — Expert Bilişim"
+        : (vadeSayfasi ? "Vadesi geçen cariler — Sipariş Kontrol" : "Sipariş Kontrol — Expert Bilişim");
     }
 
     $("btnGiris").addEventListener("click", girisYap);
